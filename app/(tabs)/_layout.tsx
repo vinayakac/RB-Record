@@ -2,13 +2,25 @@ import { Tabs } from 'expo-router';
 import { Home, Compass, Plus, User, Store } from 'lucide-react-native';
 import { Colors, FontFamilies } from '@/lib/theme';
 import { StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function TabLayout() {
+  const insets = useSafeAreaInsets();
+  const bottomInset = Math.max(insets.bottom, 8);
+
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarStyle: styles.tabBar,
+        tabBarHideOnKeyboard: true,
+        safeAreaInsets: { bottom: 0 },
+        tabBarStyle: [
+          styles.tabBar,
+          {
+            height: 56 + bottomInset,
+            paddingBottom: bottomInset,
+          },
+        ],
         tabBarActiveTintColor: Colors.primary,
         tabBarInactiveTintColor: Colors.textMuted,
         tabBarLabelStyle: styles.tabBarLabel,
@@ -68,9 +80,9 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.surface,
     borderTopColor: Colors.border,
     borderTopWidth: 1,
-    height: 60,
     paddingTop: 6,
-    paddingBottom: 6,
+    position: 'relative',
+    elevation: 8,
   },
   tabBarLabel: {
     fontFamily: FontFamilies.regular,

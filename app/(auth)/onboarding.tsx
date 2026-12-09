@@ -33,8 +33,8 @@ const slides = [
   {
     id: 3,
     icon: Zap,
-    title: 'Free 60-Second Reels',
-    subtitle: 'Record unlimited reels up to 60 seconds for free. Subscribe to record longer videos.',
+    title: 'Free 90-Second Reels',
+    subtitle: 'Record reels up to 90 seconds for free. After that, it costs ₹1 per minute from your wallet balance.',
     color: Colors.success,
   },
   {

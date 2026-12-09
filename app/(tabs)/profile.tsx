@@ -154,7 +154,7 @@ export default function ProfileScreen() {
 
       <View style={styles.planBadge}>
         <Clock size={14} color={Colors.accent} />
-        <Text style={styles.planBadgeText}>First 60 seconds free · ₹1 per minute after</Text>
+        <Text style={styles.planBadgeText}>First 90 seconds free · ₹1 per minute after</Text>
       </View>
 
       <View style={styles.quickActions}>

@@ -14,6 +14,9 @@ import {
   Share,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { VideoPlayer } from '@/components/VideoPlayer';
+import { getPlayableVideoUrl } from '@/lib/video';
 import {
   ChevronLeft,
   Heart,
@@ -22,7 +25,6 @@ import {
   MapPin,
   BadgeCheck,
   Send,
-  Play,
   ThumbsDown,
   MoreHorizontal,
 } from 'lucide-react-native';
@@ -30,13 +32,14 @@ import { useAuth } from '@/lib/auth-context';
 import { supabase } from '@/lib/supabase';
 import { Colors, Spacing, FontSizes, BorderRadius, FontFamilies } from '@/lib/theme';
 import { VideoWithProfile, Comment } from '@/lib/types';
-import { formatViews, formatTimeAgo, formatDuration } from '@/lib/hooks';
+import { formatViews, formatTimeAgo } from '@/lib/hooks';
 import { demoVideos } from '@/lib/demo-data';
 
 export default function VideoDetailScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user, profile } = useAuth();
+  const insets = useSafeAreaInsets();
   const [video, setVideo] = useState<VideoWithProfile | null>(null);
   const [comments, setComments] = useState<Comment[]>([]);
   const [loading, setLoading] = useState(true);
@@ -190,20 +193,11 @@ export default function VideoDetailScreen() {
     >
       <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}>
         <View style={styles.videoContainer}>
-          {video.thumbnail_url ? (
-            <Image source={{ uri: video.thumbnail_url }} style={styles.video} />
-          ) : (
-            <View style={[styles.video, styles.placeholderVideo]}>
-              <Play size={50} color={Colors.textMuted} />
-            </View>
-          )}
-          <View style={styles.videoOverlay}>
+          <VideoPlayer uri={getPlayableVideoUrl(video.id, video.video_url)} />
+          <View style={styles.videoOverlay} pointerEvents="box-none">
             <Pressable style={styles.backButton} onPress={() => router.back()}>
               <ChevronLeft size={24} color={Colors.text} />
             </Pressable>
-            <View style={styles.durationBadge}>
-              <Text style={styles.durationText}>{formatDuration(video.duration_seconds)}</Text>
-            </View>
           </View>
         </View>
 
@@ -324,7 +318,7 @@ export default function VideoDetailScreen() {
         <View style={{ height: 80 }} />
       </ScrollView>
 
-      <View style={styles.commentInputBar}>
+      <View style={[styles.commentInputBar, { paddingBottom: Math.max(insets.bottom, Spacing.sm) }]}>
         <TextInput
           style={styles.commentInput}
           placeholder="Add a comment..."

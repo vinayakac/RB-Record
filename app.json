@@ -7,8 +7,29 @@
     "icon": "./assets/images/icon.png",
     "scheme": "reelbox",
     "userInterfaceStyle": "automatic",
+    "owner": "raya19s-team",
+    "extra": {
+      "eas": {
+        "projectId": "d1ead87a-e91e-4f24-898c-90c00463e16a"
+      }
+    },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.reelbox",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.rbrecord",
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
+    "androidNavigationBar": {
+      "backgroundColor": "#1A1A1A",
+      "barStyle": "light-content"
     },
     "web": {
       "bundler": "metro",
@@ -27,7 +48,8 @@
           "cameraPermission": "Allow Reelbox to access your camera to record videos",
           "microphonePermission": "Allow Reelbox to access your microphone to record audio with your videos"
         }
-      ]
+      ],
+      "expo-video"
     ],
     "experiments": {
       "typedRoutes": true

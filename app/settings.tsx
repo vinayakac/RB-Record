@@ -71,7 +71,6 @@ export default function SettingsScreen() {
       title: 'Account',
       items: [
         { icon: User, label: 'Edit Profile', onPress: () => router.push('/edit-profile') },
-        { icon: Crown, label: 'Subscription', onPress: () => router.push('/subscription') },
         { icon: Wallet, label: 'Wallet', onPress: () => router.push('/(tabs)/wallet') },
       ],
     },

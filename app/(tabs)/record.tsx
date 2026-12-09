@@ -25,7 +25,7 @@ import { Colors, Spacing, FontSizes, BorderRadius, FontFamilies } from '@/lib/th
 import { useAuth } from '@/lib/auth-context';
 import { supabase } from '@/lib/supabase';
 
-const FREE_LIMIT = 60;
+const FREE_LIMIT = 90;
 
 type TierPrompt = {
   title: string;
@@ -36,7 +36,7 @@ type TierPrompt = {
 function getTierPrompt(): TierPrompt {
   return {
     title: 'Recharge to continue recording',
-    message: 'Your first 60 seconds are free. From the second minute onward, recording costs ₹1 per started minute. Recharge at least ₹25 to continue.',
+    message: 'Your first 90 seconds are free. After that, recording costs ₹1 per minute, deducted from your wallet balance. Recharge to continue.',
     action: 'recharge',
   };
 }
@@ -64,13 +64,17 @@ export default function RecordScreen() {
     if (!cameraPermission?.granted) await requestCameraPermission();
     if (!microphonePermission?.granted) await requestMicrophonePermission();
     const { status } = await Location.requestForegroundPermissionsAsync();
-    if (status !== Location.PermissionStatus.GRANTED) {
+    if (status === Location.PermissionStatus.GRANTED) {
+      try {
+        const current = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+        setLocation({ lat: current.coords.latitude, lng: current.coords.longitude, name: `${current.coords.latitude.toFixed(4)}, ${current.coords.longitude.toFixed(4)}` });
+        setLocationStatus('granted');
+      } catch {
+        setLocationStatus('denied');
+      }
+    } else {
       setLocationStatus('denied');
-      return;
     }
-    const current = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
-    setLocation({ lat: current.coords.latitude, lng: current.coords.longitude, name: `${current.coords.latitude.toFixed(4)}, ${current.coords.longitude.toFixed(4)}` });
-    setLocationStatus('granted');
   };
 
   useEffect(() => {
@@ -162,7 +166,7 @@ export default function RecordScreen() {
     setFacing((f) => (f === 'back' ? 'front' : 'back'));
   };
 
-  if (!cameraPermission || !microphonePermission || locationStatus === 'loading') {
+  if (!cameraPermission || !microphonePermission) {
     return (
       <View style={styles.centerContainer}>
         <ActivityIndicator size="large" color={Colors.primary} />
@@ -170,12 +174,12 @@ export default function RecordScreen() {
     );
   }
 
-  if (!cameraPermission.granted || !microphonePermission.granted || locationStatus !== 'granted') {
+  if (!cameraPermission.granted || !microphonePermission.granted) {
     return (
       <View style={styles.centerContainer}>
         <Text style={styles.permissionTitle}>Permissions required</Text>
         <Text style={styles.permissionText}>
-          Camera, microphone, and location access are required before you can record a reel.
+          Camera and microphone access are required to record a reel. Location is optional and will be attached if you allow it.
         </Text>
         <Pressable style={styles.permissionButton} onPress={() => requestAllPermissions().catch(() => setLocationStatus('denied'))}>
           <Text style={styles.permissionButtonText}>Grant permissions</Text>
@@ -224,7 +228,7 @@ export default function RecordScreen() {
 
         <View style={styles.planBadge}>
           <Wallet size={12} color={Colors.accent} />
-          <Text style={styles.planBadgeText}>60s free · ₹1/min after</Text>
+          <Text style={styles.planBadgeText}>90s free · ₹1/min after</Text>
         </View>
 
         <View style={styles.progressContainer}>
@@ -267,9 +271,9 @@ export default function RecordScreen() {
         <View style={styles.bottomBar}>
           <View style={styles.bottomInfo}>
             <Text style={styles.bottomLimitText}>
-                Free for 60 seconds
+                Free for 90 seconds
             </Text>
-            <Text style={styles.overageRateText}>₹1 per started minute after 60 seconds</Text>
+            <Text style={styles.overageRateText}>₹1 per minute after 90 seconds</Text>
           </View>
 
           <Pressable
